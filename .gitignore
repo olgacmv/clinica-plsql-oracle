@@ -1,0 +1,11 @@
+*.log
+*.bak
+*.tmp
+*.swp
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+*.sql~
+*.lck
