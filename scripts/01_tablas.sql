@@ -46,7 +46,7 @@ create table salud (
     tipo_sal_id varchar2(3) not null,
     constraint pk_salud primary key (sal_id)
 );
-comment on table salud is 'Sistemas de salud y sus costos de pago.';
+comment on table salud is 'Sistemas de salud y su porcentaje de descuento.';
 comment on column salud.costo_pago is 'Porcentaje de descuento según el sistema de salud del paciente';
 
 create table unidad (
