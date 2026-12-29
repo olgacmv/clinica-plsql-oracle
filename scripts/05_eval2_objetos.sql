@@ -5,8 +5,8 @@
    RF-07 VW_ATENCIONES_PAGOS · RF-08 VW_MEDICOS_ESPECIALIDAD
    RF-09 PA_Atenciones · RF-10 PA_SueldoDoc
    Código tal como se entregó. Cambios: orden por dependencias, "/" faltante en
-   FN_Existe y RUN de prueba del dataset ficticio. Los DROP generan ORA-04043 en
-   una base limpia (se corrige en v1.1).
+   FN_Existe y RUN de prueba del dataset ficticio. v1.1: se quitaron los DROP
+   previos (CREATE OR REPLACE ya reemplaza el objeto).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -14,7 +14,6 @@ SET SERVEROUTPUT ON;
 -- ============================================================
 -- FUNCIONES
 -- ============================================================
-DROP FUNCTION fn_medico;
 CREATE OR REPLACE FUNCTION fn_medico (
     a1 NUMBER
 ) RETURN VARCHAR2 IS
@@ -37,7 +36,6 @@ BEGIN
 END fn_medico;
 /
 
-DROP FUNCTION fn_paciente;
 CREATE OR REPLACE FUNCTION fn_paciente (
     a1 NUMBER
 ) RETURN VARCHAR2 IS
@@ -60,7 +58,6 @@ BEGIN
 END fn_paciente;
 /
 
-DROP FUNCTION FN_Especialidad;
 CREATE OR REPLACE FUNCTION FN_Especialidad (
     a1 NUMBER
 ) RETURN VARCHAR2 IS
@@ -77,7 +74,6 @@ BEGIN
 END FN_Especialidad;
 /
 
-DROP FUNCTION fn_edad;
 CREATE OR REPLACE FUNCTION fn_edad (
     a1 DATE
 ) RETURN NUMBER IS
@@ -88,7 +84,6 @@ BEGIN
 END fn_edad;
 /
 
-DROP FUNCTION fn_existe;
 CREATE OR REPLACE FUNCTION fn_existe (
     a1 NUMBER
 ) RETURN VARCHAR2 IS

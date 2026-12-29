@@ -8,8 +8,8 @@
    FN_DesctoEdad e InsertarPagoAtencion · RF-17 MEDICOCONT e InicializaCont
    Código tal como se entregó. Cambios: RUN y atenciones de prueba del dataset
    ficticio, unidad y cargo válidos en la prueba del trigger, conteos esperados
-   actualizados, y limpieza de los pagos de prueba. Los DROP generan ORA-04043
-   en una base limpia y los CREATE TABLE fallan si se re-ejecuta (se corrige en v1.1).
+   actualizados, y limpieza de los pagos de prueba. v1.1: se quitaron los DROP
+   previos. Los CREATE TABLE fallan si se re-ejecuta (pendiente en v1.1).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -60,7 +60,6 @@ select count(distinct med_run) from respaldo_atenciones;
 -- ============================================================
 -- RF-13: Función con la última especialidad obtenida por un médico
 -- ============================================================
-drop function FN_UltEspecialidad;
 create or replace function FN_UltEspecialidad(a1 NUMBER) RETURN varchar2 IS
 salida  especialidad.nombre%TYPE;
 v_cant  number(2);
@@ -191,7 +190,6 @@ rollback;
 -- ============================================================
 -- RF-16: Funciones de descuento y procedimiento de pago con descuentos
 -- ============================================================
-drop function FN_DesctoSalud;
 create or replace function FN_DesctoSalud(a1 NUMBER) RETURN number IS
 salida salud.costo_pago%TYPE;
 v_cant number(2);
@@ -209,7 +207,6 @@ begin
   return salida;
 end FN_DesctoSalud;
 /
-DROP FUNCTION fn_desctoedad;
 CREATE OR REPLACE FUNCTION fn_desctoedad (
     a1 NUMBER
 ) RETURN NUMBER IS
@@ -253,7 +250,6 @@ from paciente
 where pac_run in (91000001, 91000003, 91000004, 91000005);
 select FN_DesctoSalud(1) salud, FN_DesctoEdad(1) edad from dual;
 -- Procedimiento
-DROP PROCEDURE insertarpagoatencion;
 CREATE OR REPLACE PROCEDURE insertarpagoatencion (
     ateid          NUMBER,
     fechavencpago  DATE,
