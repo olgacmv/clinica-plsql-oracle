@@ -9,11 +9,37 @@
    Código tal como se entregó. Cambios: RUN y atenciones de prueba del dataset
    ficticio, unidad y cargo válidos en la prueba del trigger, conteos esperados
    actualizados, y limpieza de los pagos de prueba. v1.1: se quitaron los DROP
-   previos. Los CREATE TABLE fallan si se re-ejecuta (pendiente en v1.1).
+   previos y se agregó una limpieza inicial de las tablas de esta evaluación (re-ejecutable).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
 
+-- ============================================================
+-- Limpieza previa: elimina las tablas de esta evaluación si existen (re-ejecutable)
+-- ============================================================
+declare
+    v_tablas sys.odcivarchar2list := sys.odcivarchar2list(
+        'RESPALDO_ATENCIONES',
+        'PACIENTE_AUX',
+        'ATENCION_AUX',
+        'PAGO_ATENCION_AUX',
+        'MEDICOCONT',
+        'MEDICO_BKP'
+    );
+    v_existe number(1);
+begin
+    for i in 1 .. v_tablas.count loop
+        select count(*)
+          into v_existe
+          from user_tables
+         where table_name = v_tablas(i);
+
+        if v_existe > 0 then
+            execute immediate 'drop table ' || v_tablas(i) || ' cascade constraints purge';
+        end if;
+    end loop;
+end;
+/
 
 -- ============================================================
 -- RF-11: Vista con la última atención de cada médico
