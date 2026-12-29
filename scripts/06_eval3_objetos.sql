@@ -10,6 +10,7 @@
    ficticio, unidad y cargo válidos en la prueba del trigger, conteos esperados
    actualizados, y limpieza de los pagos de prueba. v1.1: se quitaron los DROP
    previos y se agregó una limpieza inicial de las tablas de esta evaluación (re-ejecutable).
+   v1.1: FN_UltEspecialidad usa MAX() para no fallar si dos especialidades tienen la misma fecha.
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -96,7 +97,7 @@ begin
   if v_cant = 0 then
     salida := 'Sin especialidad';
   else
-    select e.nombre into salida
+    select max(e.nombre) into salida
     from especialidad e
     inner join especialidad_medico em on (e.esp_id = em.esp_id)
     where em.med_run = a1
@@ -112,6 +113,10 @@ select FN_UltEspecialidad(90000001) tiene_dos,
        FN_UltEspecialidad(90000003) tiene_una,
        FN_UltEspecialidad(1)        no_existe
 from dual;
+-- v1.1: empate de fecha (antes: ORA-01422 TOO_MANY_ROWS); se deshace con rollback
+insert into especialidad_medico (med_run, esp_id, fec_ini_espec) values (90000003, 500, date '2020-01-15');
+select FN_UltEspecialidad(90000003) con_empate from dual;
+rollback;
 
 -- ============================================================
 -- RF-14: Reporte matricial de atenciones por año y mes
