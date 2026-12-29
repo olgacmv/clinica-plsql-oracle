@@ -11,6 +11,7 @@
    actualizados, y limpieza de los pagos de prueba. v1.1: se quitaron los DROP
    previos y se agregó una limpieza inicial de las tablas de esta evaluación (re-ejecutable).
    v1.1: FN_UltEspecialidad usa MAX() para no fallar si dos especialidades tienen la misma fecha.
+   v1.1: la carga inicial de MEDICOCONT usa INSERT ... SELECT (sin desactivar FK ni borrar médicos).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -25,7 +26,7 @@ declare
         'ATENCION_AUX',
         'PAGO_ATENCION_AUX',
         'MEDICOCONT',
-        'MEDICO_BKP'
+        'MEDICO_BKP' -- ya no se crea desde v1.1
     );
     v_existe number(1);
 begin
@@ -404,18 +405,19 @@ select * from medicocont;           -- 99000001 con 2024 y 99000002 con 2026
 rollback;
 select count(*) from medico;        -- vuelve a 10
 select count(*) from medicocont;    -- vuelve a 0
-/* Carga de los 10 médicos existentes en MEDICOCONT: se borran y se reinsertan para que el trigger se active por cada uno */
--- respaldar los médicos
-create table medico_bkp as select * from medico;
--- desactivar las dos FK que apuntan a MEDICO
-alter table especialidad_medico disable constraint FK_ESPECIALIDAD_MEDICO_MED;
-alter table unidad disable constraint FK_UNIDAD_MEDICO;
--- borrar e insertar de nuevo (aquí se activa el trigger 10 veces)
-delete from medico;
-insert into medico select * from medico_bkp;
--- reactivar las FK y grabar
-alter table especialidad_medico enable constraint FK_ESPECIALIDAD_MEDICO_MED;
-alter table unidad enable constraint FK_UNIDAD_MEDICO;
+/* Carga de los médicos existentes en MEDICOCONT.
+   v1.1: en lugar de desactivar FK, borrar y reinsertar los médicos, se inserta directamente
+   la misma fila que generaría el trigger (año de contrato, o año actual si no tiene). */
+insert into medicocont (med_run, anio, mes_01, mes_02, mes_03, mes_04, mes_05, mes_06,
+                        mes_07, mes_08, mes_09, mes_10, mes_11, mes_12)
+select m.med_run,
+       to_number(to_char(nvl(m.fecha_contrato, sysdate), 'yyyy')),
+       0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+from   medico m
+where  not exists (select 1
+                   from   medicocont c
+                   where  c.med_run = m.med_run
+                     and  c.anio = to_number(to_char(nvl(m.fecha_contrato, sysdate), 'yyyy')));
 commit;
 -- verificar
 select count(*) from medico;        -- 10
