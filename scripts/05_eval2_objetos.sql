@@ -7,6 +7,7 @@
    Código tal como se entregó. Cambios: orden por dependencias, "/" faltante en
    FN_Existe y RUN de prueba del dataset ficticio. v1.1: se quitaron los DROP
    previos (CREATE OR REPLACE ya reemplaza el objeto).
+   v1.1: FN_Medico, FN_Paciente y FN_Especialidad devuelven NULL si el RUN/ID no existe.
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -17,7 +18,7 @@ SET SERVEROUTPUT ON;
 CREATE OR REPLACE FUNCTION fn_medico (
     a1 NUMBER
 ) RETURN VARCHAR2 IS
-    salida VARCHAR2(60);
+    salida VARCHAR2(100);
 BEGIN
     SELECT
         pnombre
@@ -33,13 +34,16 @@ BEGIN
     WHERE
         med_run = a1;
     RETURN salida;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN NULL;
 END fn_medico;
 /
 
 CREATE OR REPLACE FUNCTION fn_paciente (
     a1 NUMBER
 ) RETURN VARCHAR2 IS
-    salida VARCHAR2(60);
+    salida VARCHAR2(100);
 BEGIN
     SELECT
         pnombre
@@ -55,6 +59,9 @@ BEGIN
     WHERE
         pac_run = a1;
     RETURN salida;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN NULL;
 END fn_paciente;
 /
 
@@ -71,6 +78,9 @@ BEGIN
     WHERE
         esp_id = a1;
     RETURN salida;
+EXCEPTION
+    WHEN NO_DATA_FOUND THEN
+        RETURN NULL;
 END FN_Especialidad;
 /
 
@@ -277,6 +287,13 @@ END PA_SueldoDoc;
 select FN_Medico(90000001) from dual;
 select FN_Paciente(91000001) from dual;
 select FN_Especialidad(600) from dual;
+-- v1.1: RUN/ID inexistente desde PL/SQL (antes: ORA-01403)
+begin
+  dbms_output.put_line('FN_Medico(1) = [' || FN_Medico(1) || ']');
+  dbms_output.put_line('FN_Paciente(1) = [' || FN_Paciente(1) || ']');
+  dbms_output.put_line('FN_Especialidad(1) = [' || FN_Especialidad(1) || ']');
+end;
+/
 
 select pac_run, fecha_nacimiento, FN_Edad(fecha_nacimiento) edad
 from paciente
