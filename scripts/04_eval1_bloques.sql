@@ -5,6 +5,7 @@
    RF-02: listado de médicos con bono, con su especialidad, ordenado por sueldo final.
    RF-03: estadísticas de los médicos con bono, en general y por unidad.
    Código tal como se entregó; solo se reemplazaron los RUN de prueba por RUN del dataset ficticio.
+   v1.1: el bloque 2 agrupa por médico (antes duplicaba a médicos con 2 especialidades).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -58,10 +59,11 @@ END;
 -- ============================================================
 -- BLOQUE 2: Consulta extendida con ordenamiento, unión de tablas y subconsulta
 -- ============================================================
+-- v1.1: se agrupa por médico y se concatenan sus especialidades (LISTAGG) para no duplicar filas
 -- Versión A: todos los médicos bonificados
 SELECT m.med_run,
        m.pnombre || ' ' || m.apaterno || ' ' || m.amaterno AS nombre_completo,
-       esp.nombre AS especialidad,
+       LISTAGG(esp.nombre, ', ') WITHIN GROUP (ORDER BY esp.nombre) AS especialidades,
        m.sueldo_base,
        (SELECT ROUND(m2.sueldo_base * 0.15)
         FROM   medico m2
@@ -73,12 +75,13 @@ FROM   medico m
 INNER JOIN especialidad_medico epm ON (m.med_run = epm.med_run)
 INNER JOIN especialidad esp ON (epm.esp_id = esp.esp_id)
 WHERE  m.sueldo_base < 1000000
+GROUP BY m.med_run, m.pnombre, m.apaterno, m.amaterno, m.sueldo_base
 ORDER BY sueldo_final DESC, m.apaterno ASC;
 
 -- Versión B: filtro combinado por sueldo y RUN de los médicos de prueba
 SELECT m.med_run,
        m.pnombre || ' ' || m.apaterno || ' ' || m.amaterno AS nombre_completo,
-       esp.nombre AS especialidad,
+       LISTAGG(esp.nombre, ', ') WITHIN GROUP (ORDER BY esp.nombre) AS especialidades,
        m.sueldo_base,
        (SELECT ROUND(m2.sueldo_base * 0.15)
         FROM   medico m2
@@ -90,6 +93,7 @@ FROM   medico m
 INNER JOIN especialidad_medico epm ON (m.med_run = epm.med_run)
 INNER JOIN especialidad esp ON (epm.esp_id = esp.esp_id)
 WHERE  m.sueldo_base < 1000000 AND m.med_run IN (90000001, 90000003)
+GROUP BY m.med_run, m.pnombre, m.apaterno, m.amaterno, m.sueldo_base
 ORDER BY sueldo_final DESC, m.apaterno ASC;
 
 -- ============================================================
