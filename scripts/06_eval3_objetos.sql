@@ -12,6 +12,7 @@
    previos y se agregó una limpieza inicial de las tablas de esta evaluación (re-ejecutable).
    v1.1: FN_UltEspecialidad usa MAX() para no fallar si dos especialidades tienen la misma fecha.
    v1.1: la carga inicial de MEDICOCONT usa INSERT ... SELECT (sin desactivar FK ni borrar médicos).
+   v1.2: InsertarPagoAtencion lanza errores con RAISE_APPLICATION_ERROR (-20003, -20004).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -307,9 +308,9 @@ BEGIN
     FROM pago_atencion
     WHERE ate_id = ateid;
     IF v_existe_ate = 0 THEN
-        DBMS_OUTPUT.PUT_LINE('La atención ' || ateid || ' no existe');
+        RAISE_APPLICATION_ERROR(-20003, 'La atención ' || ateid || ' no existe');
     ELSIF v_existe_pago > 0 THEN
-        DBMS_OUTPUT.PUT_LINE('La atención ' || ateid || ' ya tiene un pago registrado');
+        RAISE_APPLICATION_ERROR(-20004, 'La atención ' || ateid || ' ya tiene un pago registrado');
     ELSE
         SELECT pac_run, costo
         INTO v_pac_run, v_monto
@@ -352,9 +353,9 @@ begin insertarpagoatencion(29, to_date('14-11-2026','DD-MM-YYYY'), null, 'Pago c
 begin insertarpagoatencion(26, sysdate + 30, null, 'Pago con descuentos'); end;
 /
 -- Validaciones
-begin insertarpagoatencion(29, sysdate, null, 'Duplicado'); end;
+begin insertarpagoatencion(29, sysdate, null, 'Duplicado'); exception when others then dbms_output.put_line('Error esperado: ' || sqlerrm); end;
 /
-begin insertarpagoatencion(9999, sysdate, null, 'No existe'); end;
+begin insertarpagoatencion(9999, sysdate, null, 'No existe'); exception when others then dbms_output.put_line('Error esperado: ' || sqlerrm); end;
 /
 select * from pago_atencion where ate_id in (29, 26);
 -- Limpieza de la prueba: el procedimiento hace COMMIT; se devuelve el dataset a sus 27 pagos

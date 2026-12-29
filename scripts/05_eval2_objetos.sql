@@ -8,6 +8,7 @@
    FN_Existe y RUN de prueba del dataset ficticio. v1.1: se quitaron los DROP
    previos (CREATE OR REPLACE ya reemplaza el objeto).
    v1.1: FN_Medico, FN_Paciente y FN_Especialidad devuelven NULL si el RUN/ID no existe.
+   v1.2: PA_Atenciones lanza errores con RAISE_APPLICATION_ERROR (-20001, -20002).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -187,9 +188,9 @@ BEGIN
     WHERE
         pac_run = runpac;
     IF v_medesp = 0 THEN
-        dbms_output.put_line('el médico no tiene esa especialidad');
+        raise_application_error(-20001, 'el médico no tiene esa especialidad');
     ELSIF v_pac = 0 THEN
-        dbms_output.put_line('el paciente no existe');
+        raise_application_error(-20002, 'el paciente no existe');
     ELSE
         SELECT
             nvl(MAX(ate_id),
@@ -313,10 +314,10 @@ SELECT * FROM vw_medicos_especialidad ORDER BY "Nro Medicos" DESC, Especialidad;
 
 begin PA_Atenciones(sysdate, '10:30', 90000002, 91000001, 300, 25000); end;
 /
-begin PA_Atenciones(sysdate, '11:00', 90000002, 91000001, 600, 25000); end;
+begin PA_Atenciones(sysdate, '11:00', 90000002, 91000001, 600, 25000); exception when others then dbms_output.put_line('Error esperado: ' || sqlerrm); end;
 /
 select count(*) from paciente where pac_run = 1;
-begin PA_Atenciones(sysdate, '11:30', 90000002, 1, 300, 25000); end;
+begin PA_Atenciones(sysdate, '11:30', 90000002, 1, 300, 25000); exception when others then dbms_output.put_line('Error esperado: ' || sqlerrm); end;
 /
 -- Limpieza de la prueba: devuelve el dataset a sus 30 atenciones
 delete from atencion where ate_id > 30;
