@@ -4,7 +4,21 @@ Portafolio con el caso de una clínica (médicos, pacientes, atenciones y pagos)
 
 ## Modelo de datos
 
-Pendiente (se completa en versiones siguientes).
+El modelo tiene 12 tablas. El diagrama se generó con Oracle SQL Developer Data Modeler por ingeniería inversa desde el usuario CLINICA, a partir de las tablas que crean `01_tablas.sql` y `02_restricciones.sql`.
+
+![Modelo relacional](docs/modelo_relacional.svg)
+
+| Grupo | Tablas |
+|---|---|
+| Médicos | `medico`, `especialidad`, `especialidad_medico`, `cargo`, `unidad` |
+| Pacientes | `paciente`, `salud`, `tipo_salud` |
+| Atenciones y pagos | `atencion`, `pago_atencion` |
+| Parámetros y resultados | `porc_descto_3ra_edad`, `info_medico` |
+
+Notas del modelo:
+- `atencion` referencia a `especialidad_medico` con una FK compuesta (`med_run`, `esp_id`): solo se puede registrar una atención en una especialidad que el médico tiene.
+- `unidad` y `medico` se referencian entre sí: cada médico pertenece a una unidad y cada unidad tiene un médico jefe (`jefe_unidad`, opcional para poder cargar los datos).
+- Las tablas auxiliares que crea `06_eval3_objetos.sql` (respaldo, tablas `_aux` y `medicocont`) no aparecen en el diagrama.
 
 ## Cómo ejecutarlo
 
