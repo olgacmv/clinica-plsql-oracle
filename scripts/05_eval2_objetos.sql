@@ -10,6 +10,7 @@
    v1.1: FN_Medico, FN_Paciente y FN_Especialidad devuelven NULL si el RUN/ID no existe.
    v1.2: PA_Atenciones lanza errores con RAISE_APPLICATION_ERROR (-20001, -20002).
    v1.2: PA_Atenciones obtiene ate_id desde la secuencia SEQ_ATENCION (antes MAX+1).
+   v1.2: FN_Existe cuenta en una variable NUMBER; PA_SueldoDoc sin la variable v_medico que no se usaba.
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -100,10 +101,11 @@ CREATE OR REPLACE FUNCTION fn_existe (
     a1 NUMBER
 ) RETURN VARCHAR2 IS
     salida VARCHAR2(60);
+    v_total NUMBER;
 BEGIN
     SELECT
         COUNT(*)
-    INTO salida
+    INTO v_total
     FROM
         (
             SELECT
@@ -120,7 +122,7 @@ BEGIN
             WHERE
                 pac_run = a1
         );
-    IF salida = 0 THEN
+    IF v_total = 0 THEN
         salida := 'NO Existe';
     ELSE
         salida := 'SI Existe';
@@ -232,7 +234,6 @@ END pa_atenciones;
 /
 
 CREATE OR REPLACE PROCEDURE PA_SueldoDoc (mes NUMBER, anno NUMBER) AS
-  v_medico     medico%rowtype;
   v_bono_dic   NUMBER;
   v_bono_sep   NUMBER;
   v_bono_anos  NUMBER;

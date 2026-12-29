@@ -6,6 +6,7 @@
    RF-03: estadísticas de los médicos con bono, en general y por unidad.
    Código tal como se entregó; solo se reemplazaron los RUN de prueba por RUN del dataset ficticio.
    v1.1: el bloque 2 agrupa por médico (antes duplicaba a médicos con 2 especialidades).
+   v1.2: comentarios sin códigos de rúbrica; LISTAGG acotado a VARCHAR2(200).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -19,7 +20,7 @@ DECLARE
   -- Constantes del negocio: si cambia el % o el tope, se modifica solo aquí
   c_porc_bono  CONSTANT NUMBER := 0.15;      -- 15% de bono
   c_tope       CONSTANT NUMBER := 1000000;   -- tope de sueldo para recibir bono
-  -- RUN ingresado como parámetro al ejecutar (CE1)
+  -- RUN ingresado como parámetro al ejecutar
   v_run        medico.med_run%TYPE := &run_medico;
   -- Datos del médico (%TYPE copia el tipo de la columna de la tabla)
   v_nombre     medico.pnombre%TYPE;
@@ -32,7 +33,7 @@ DECLARE
 BEGIN
   -- Encabezado con el porcentaje del bono
   DBMS_OUTPUT.PUT_LINE('=== BONO DICIEMBRE (' || c_porc_bono * 100 || '%) ===');
-  -- Recupera los datos del médico según el RUN ingresado (CE1, operador = CE4)
+  -- Recupera los datos del médico según el RUN ingresado
   -- INTO guarda los valores obtenidos en las variables
   SELECT pnombre, apaterno, amaterno, sueldo_base
   INTO   v_nombre, v_apaterno, v_amaterno, v_sueldo
@@ -40,7 +41,7 @@ BEGIN
   WHERE  med_run = v_run;
   DBMS_OUTPUT.PUT_LINE('Médico: ' || v_nombre || ' ' || v_apaterno || ' ' || v_amaterno);
   DBMS_OUTPUT.PUT_LINE('Sueldo actual: ' || v_sueldo);
-  -- Valida la condición ANTES de calcular el bono (CE9, operador < CE4)
+  -- Valida la condición ANTES de calcular el bono
   IF v_sueldo < c_tope THEN
     v_bono       := ROUND(v_sueldo * c_porc_bono);
     v_sueldo_fin := v_sueldo + v_bono;
@@ -63,7 +64,7 @@ END;
 -- Versión A: todos los médicos bonificados
 SELECT m.med_run,
        m.pnombre || ' ' || m.apaterno || ' ' || m.amaterno AS nombre_completo,
-       LISTAGG(esp.nombre, ', ') WITHIN GROUP (ORDER BY esp.nombre) AS especialidades,
+       CAST(LISTAGG(esp.nombre, ', ') WITHIN GROUP (ORDER BY esp.nombre) AS VARCHAR2(200)) AS especialidades,
        m.sueldo_base,
        (SELECT ROUND(m2.sueldo_base * 0.15)
         FROM   medico m2
@@ -81,7 +82,7 @@ ORDER BY sueldo_final DESC, m.apaterno ASC;
 -- Versión B: filtro combinado por sueldo y RUN de los médicos de prueba
 SELECT m.med_run,
        m.pnombre || ' ' || m.apaterno || ' ' || m.amaterno AS nombre_completo,
-       LISTAGG(esp.nombre, ', ') WITHIN GROUP (ORDER BY esp.nombre) AS especialidades,
+       CAST(LISTAGG(esp.nombre, ', ') WITHIN GROUP (ORDER BY esp.nombre) AS VARCHAR2(200)) AS especialidades,
        m.sueldo_base,
        (SELECT ROUND(m2.sueldo_base * 0.15)
         FROM   medico m2
