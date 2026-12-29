@@ -17,8 +17,10 @@ El modelo tiene 12 tablas. El diagrama se generó con Oracle SQL Developer Data 
 
 Notas del modelo:
 - `atencion` referencia a `especialidad_medico` con una FK compuesta (`med_run`, `esp_id`): solo se puede registrar una atención en una especialidad que el médico tiene.
-- `unidad` y `medico` se referencian entre sí: cada médico pertenece a una unidad y cada unidad tiene un médico jefe (`jefe_unidad`, opcional para poder cargar los datos).
+- `unidad` y `medico` se referencian entre sí: cada médico puede pertenecer a una unidad y cada unidad tiene un médico jefe (`jefe_unidad`, opcional para poder cargar los datos).
 - Las tablas auxiliares que crea `06_eval3_objetos.sql` (respaldo, tablas `_aux` y `medicocont`) no aparecen en el diagrama.
+
+El análisis del modelo, sus decisiones de diseño y sus limitaciones están en [docs/modelo.md](docs/modelo.md).
 
 ## Cómo ejecutarlo
 
