@@ -9,6 +9,7 @@
    previos (CREATE OR REPLACE ya reemplaza el objeto).
    v1.1: FN_Medico, FN_Paciente y FN_Especialidad devuelven NULL si el RUN/ID no existe.
    v1.2: PA_Atenciones lanza errores con RAISE_APPLICATION_ERROR (-20001, -20002).
+   v1.2: PA_Atenciones obtiene ate_id desde la secuencia SEQ_ATENCION (antes MAX+1).
    ===================================================================== */
 
 SET SERVEROUTPUT ON;
@@ -160,6 +161,20 @@ CREATE OR REPLACE VIEW vw_medicos_especialidad AS
 -- ============================================================
 -- PROCEDIMIENTOS
 -- ============================================================
+-- Secuencia para ate_id (v1.2). Se recrea en cada ejecución partiendo del MAX actual.
+DECLARE
+    v_existe NUMBER;
+    v_inicio NUMBER;
+BEGIN
+    SELECT COUNT(*) INTO v_existe FROM user_sequences WHERE sequence_name = 'SEQ_ATENCION';
+    IF v_existe > 0 THEN
+        EXECUTE IMMEDIATE 'DROP SEQUENCE seq_atencion';
+    END IF;
+    SELECT NVL(MAX(ate_id), 0) + 1 INTO v_inicio FROM atencion;
+    EXECUTE IMMEDIATE 'CREATE SEQUENCE seq_atencion START WITH ' || v_inicio || ' INCREMENT BY 1 NOCACHE';
+END;
+/
+
 CREATE OR REPLACE PROCEDURE pa_atenciones (
     fecha  DATE,
     hora   VARCHAR2,
@@ -192,12 +207,7 @@ BEGIN
     ELSIF v_pac = 0 THEN
         raise_application_error(-20002, 'el paciente no existe');
     ELSE
-        SELECT
-            nvl(MAX(ate_id),
-                0) + 1
-        INTO v_id
-        FROM
-            atencion;
+        v_id := seq_atencion.NEXTVAL;
         INSERT INTO atencion (
             ate_id,
             fecha_atencion,
@@ -313,6 +323,8 @@ SELECT COUNT(*) FROM vw_atenciones_pagos;
 SELECT * FROM vw_medicos_especialidad ORDER BY "Nro Medicos" DESC, Especialidad;
 
 begin PA_Atenciones(sysdate, '10:30', 90000002, 91000001, 300, 25000); end;
+/
+begin PA_Atenciones(sysdate, '10:45', 90000003, 91000002, 200, 25000); end;
 /
 begin PA_Atenciones(sysdate, '11:00', 90000002, 91000001, 600, 25000); exception when others then dbms_output.put_line('Error esperado: ' || sqlerrm); end;
 /
