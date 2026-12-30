@@ -36,7 +36,7 @@ Pendiente (se completa en versiones siguientes).
 
 Resultado en Oracle 21c XE: **59 OK, 0 FALLA**. RF-01 a RF-03 se prueban al ejecutar `scripts/04_eval1_bloques.sql` con los RUN indicados en el plan.
 
-El plan, la cobertura por requisito y los resultados están en [docs/pruebas.md](docs/pruebas.md).
+El plan, la cobertura por requisito y los resultados están en [docs/pruebas.md](docs/pruebas.md). La matriz que une cada requisito con su objeto, su script, sus pruebas y sus issues está en [docs/trazabilidad.md](docs/trazabilidad.md).
 
 ## Versiones
 
