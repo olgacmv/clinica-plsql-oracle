@@ -32,7 +32,11 @@ Pendiente (se completa en versiones siguientes).
 
 ## Pruebas
 
-Pendiente (se completa en versiones siguientes).
+`scripts/07_pruebas.sql` ejecuta 59 pruebas automáticas sobre la estructura, las restricciones y los requisitos RF-04 a RF-17. Cada prueba compara el resultado esperado con el obtenido y muestra OK o FALLA. Al final muestra el total. Las pruebas no dejan cambios en los datos.
+
+Resultado en Oracle 21c XE: **59 OK, 0 FALLA**. RF-01 a RF-03 se prueban al ejecutar `scripts/04_eval1_bloques.sql` con los RUN indicados en el plan.
+
+El plan, la cobertura por requisito y los resultados están en [docs/pruebas.md](docs/pruebas.md).
 
 ## Versiones
 
